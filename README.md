@@ -45,6 +45,17 @@ VLLM_API_KEY=change-this-internal-token \
 bash infra/local-model/start-vllm-direct.sh
 ```
 
+The install script pins the CUDA 12 compatible stack that was verified on the school container:
+
+```text
+vllm==0.6.6.post1
+torch==2.5.1
+transformers==4.47.1
+xgrammar==0.1.23
+```
+
+It also patches vLLM's xgrammar adapter so JSON `response_format` requests work.
+
 In another shell:
 
 ```bash
@@ -60,6 +71,12 @@ If you need to test from another machine on the same internal network:
 ADAPTIVE_MODEL_BASE_URL=http://<A6000_INTERNAL_IP>:8000/v1
 ```
 
+If direct port `8000` is not exposed from the container, use the code-server proxy:
+
+```bash
+ADAPTIVE_MODEL_BASE_URL=http://<A6000_INTERNAL_IP>:40005/proxy/8000/v1
+```
+
 Do not expose the vLLM/Ollama endpoint directly to the public internet.
 
 ## Local App Env
@@ -68,7 +85,7 @@ For the 2Planner app/server side:
 
 ```bash
 ADAPTIVE_MODEL_PROVIDER=local
-ADAPTIVE_MODEL_BASE_URL=http://<A6000_INTERNAL_IP>:8000/v1
+ADAPTIVE_MODEL_BASE_URL=http://<A6000_INTERNAL_IP>:40005/proxy/8000/v1
 ADAPTIVE_MODEL_NAME=Qwen/Qwen2.5-32B-Instruct-AWQ
 ADAPTIVE_MODEL_API_KEY=change-this-internal-token
 ```

@@ -17,10 +17,10 @@ Use this from VS Code Web/code-server on the GPU machine. The integrated termina
 bash infra/local-model/install-vllm-direct.sh
 ```
 
-By default this creates:
+By default this creates the CUDA 12 compatible vLLM environment:
 
 ```bash
-~/venvs/vllm
+~/venvs/vllm-cu124
 ```
 
 Override it if needed:
@@ -41,6 +41,8 @@ Defaults:
 ```bash
 MODEL_NAME=Qwen/Qwen2.5-32B-Instruct-AWQ
 SERVED_MODEL_NAME=$MODEL_NAME
+QUANTIZATION=awq_marlin
+GUIDED_DECODING_BACKEND=xgrammar
 PORT=8000
 MAX_MODEL_LEN=8192
 GPU_MEMORY_UTILIZATION=0.90
@@ -51,15 +53,36 @@ Fallback example:
 ```bash
 MODEL_NAME=Qwen/Qwen2.5-14B-Instruct \
 SERVED_MODEL_NAME=Qwen/Qwen2.5-14B-Instruct \
+QUANTIZATION= \
 VLLM_API_KEY=change-this-internal-token \
 bash infra/local-model/start-vllm-direct.sh
 ```
+
+## Version Notes
+
+The school container currently reports CUDA 12.6 with an RTX A6000. The install script therefore pins a CUDA 12 friendly stack:
+
+```text
+vllm==0.6.6.post1
+torch==2.5.1
+transformers==4.47.1
+tokenizers>=0.21,<0.22
+xgrammar==0.1.23
+```
+
+It also patches vLLM's xgrammar adapter so OpenAI `response_format: { "type": "json_object" }` works with the installed xgrammar wheel. Without this patch the server can start, but JSON-guided smoke requests may crash the engine.
 
 ## Health Check
 
 ```bash
 curl -H "Authorization: Bearer $VLLM_API_KEY" \
   http://localhost:8000/v1/models
+```
+
+In the current code-server setup, direct LAN access to port `8000` may be blocked. If so, use the code-server proxy from another machine:
+
+```bash
+http://<A6000_INTERNAL_IP>:40005/proxy/8000/v1
 ```
 
 ## Smoke Test
