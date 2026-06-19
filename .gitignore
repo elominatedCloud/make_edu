@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.local-model.example
+*.log
+logs/
+__pycache__/
+.cache/
+.venv/
+venv/
+node_modules/
+
